@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#345747">
+  <meta name="description" content="Privacy-first manual US IRS mileage logbook with zero GPS tracking, live annual standard mileage deduction estimates, and audit-ready CSV/print export.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Zero-GPS IRS Mileage Log (US)">
+  <meta property="og:description" content="Privacy-first manual US mileage logbook. Zero background GPS, live IRS deduction totals, and audit-ready CSV/print export.">
+  <title>IRS Mileage Log — Zero-GPS US Tax Logbook</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="title-row">
+          <strong data-text="appTitle">IRS Mileage Log</strong>
+          <span class="region-pill" data-text="regionBadge">US · Zero-GPS</span>
+        </div>
+        <span class="meta-line" dir="ltr"><small id="version">v001</small><small class="beta-tag" data-text="betaTag"> · Beta</small><small class="byline"> by TaiOne</small></span>
+      </div>
+      <div class="top-actions">
+        <select id="yearFilter" aria-label="Tax year"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card summary-card" aria-label="Annual IRS deduction summary">
+      <div class="summary-main">
+        <div>
+          <span id="summaryPeriod" class="eyebrow">2026 Estimated IRS Deduction</span>
+          <output id="totalDeduction" dir="ltr">$0.00</output>
+        </div>
+        <div class="summary-miles">
+          <strong id="totalMiles" dir="ltr">0.0 mi</strong>
+          <span id="tripCount">0 trips</span>
+        </div>
+      </div>
+      <div id="catSummary" class="cat-summary" aria-label="Deduction by purpose"></div>
+      <p class="disclaimer-line" data-text="taxDisclaimer"></p>
+    </section>
+
+    <section class="card entry-card" aria-label="Log a trip">
+      <div class="entry-header">
+        <h1 id="formTitle">Log Trip</h1>
+        <div class="mode-switch" role="group" aria-label="Distance entry mode">
+          <button id="modeMilesBtn" type="button" class="mode-btn active" aria-pressed="true">Miles</button>
+          <button id="modeOdoBtn" type="button" class="mode-btn" aria-pressed="false">Odometer</button>
+        </div>
+      </div>
+
+      <div class="form-row two-col">
+        <label class="field">
+          <span>Date</span>
+          <input id="tripDate" type="date" required>
+        </label>
+        <div class="field">
+          <span>Purpose</span>
+          <div class="cat-pills" role="group" aria-label="Trip category">
+            <button type="button" class="cat-pill active" data-cat="business" aria-pressed="true">Business</button>
+            <button type="button" class="cat-pill" data-cat="medical" aria-pressed="false">Medical</button>
+            <button type="button" class="cat-pill" data-cat="moving" aria-pressed="false">Moving</button>
+            <button type="button" class="cat-pill" data-cat="charity" aria-pressed="false">Charity</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="milesPanel" class="form-row miles-row">
+        <label class="field grow">
+          <span>Distance (miles)</span>
+          <input id="milesInput" type="number" inputmode="decimal" step="0.1" min="0" max="99999" placeholder="0.0">
+        </label>
+        <button id="roundTripBtn" type="button" class="ghost-btn" title="Double distance for round trip">×2 Round Trip</button>
+      </div>
+
+      <div id="odoPanel" class="form-row two-col" hidden>
+        <label class="field">
+          <span>Start Odometer</span>
+          <input id="odoStartInput" type="number" inputmode="decimal" step="0.1" min="0" max="9999999" placeholder="45120.0">
+        </label>
+        <label class="field">
+          <span>End Odometer</span>
+          <input id="odoEndInput" type="number" inputmode="decimal" step="0.1" min="0" max="9999999" placeholder="45144.8">
+        </label>
+      </div>
+
+      <div class="form-row two-col">
+        <label class="field">
+          <span>Route (From → To)</span>
+          <input id="routeInput" type="text" maxlength="120" placeholder="Office → Client Site">
+        </label>
+        <label class="field">
+          <span>Business Purpose</span>
+          <input id="purposeInput" type="text" maxlength="140" placeholder="Quarterly audit review">
+        </label>
+      </div>
+
+      <div id="recentChips" class="recent-chips" hidden aria-label="Recent routes"></div>
+
+      <div class="entry-footer">
+        <div id="livePreview" class="live-preview" dir="ltr">0.0 mi × $0.760/mi = $0.00</div>
+        <div class="entry-actions">
+          <button id="cancelEditBtn" type="button" class="ghost-btn" hidden>Cancel</button>
+          <button id="saveTripBtn" type="button" class="primary-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span id="saveTripLabel">Log Trip</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card logbook-card" aria-label="Mileage logbook">
+      <div class="logbook-header">
+        <div class="logbook-filters">
+          <input id="searchInput" type="search" placeholder="Search route or purpose…" aria-label="Search trips">
+          <select id="catFilter" aria-label="Filter by category">
+            <option value="all">All Purposes</option>
+            <option value="business">Business</option>
+            <option value="medical">Medical</option>
+            <option value="moving">Moving</option>
+            <option value="charity">Charity</option>
+          </select>
+        </div>
+        <div class="export-actions">
+          <button id="exportCsvBtn" type="button" class="ghost-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span>Export CSV</span>
+          </button>
+          <button id="printLogBtn" type="button" class="ghost-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v6H6z"/></svg>
+            <span>Print Sheet</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="printHeader" class="print-only">
+        <h2>IRS Standard Mileage Logbook</h2>
+        <p id="printMeta"></p>
+      </div>
+
+      <ul id="tripList" class="trip-list"></ul>
+
+      <div id="emptyState" class="empty-state">
+        <p id="emptyMsg">No trips logged for this filter yet. Add your first trip above, or load sample entries to preview an audit-ready log.</p>
+        <button id="loadSampleBtn" type="button" class="ghost-btn">Load Sample Trips</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="guideTitle">Help &amp; IRS Rates</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-top-actions">
+      <button id="shareAppBtn" type="button" class="share-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+        <span data-text="shareApp">Share App</span>
+      </button>
+    </div>
+
+    <h3 data-text="settingsTitle">Vehicle &amp; Local Backup</h3>
+    <label class="field">
+      <span>Vehicle Label (shown on CSV &amp; print sheets)</span>
+      <input id="vehicleInput" type="text" maxlength="60" placeholder="e.g., 2023 Subaru Outback">
+    </label>
+    <div class="backup-actions">
+      <button id="exportJsonBtn" type="button" class="ghost-btn">Export JSON Backup</button>
+      <button id="importJsonBtn" type="button" class="ghost-btn">Import JSON</button>
+      <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
+      <button id="clearAllBtn" type="button" class="danger-btn">Clear All Trips</button>
+    </div>
+
+    <h3 data-text="ratesTitle">IRS Standard Mileage Rates (US)</h3>
+    <p data-text="ratesNote"></p>
+    <div class="table-wrap">
+      <table class="rates-table">
+        <thead>
+          <tr><th>Period</th><th>Business</th><th>Medical</th><th>Moving*</th><th>Charity</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Jul–Dec 2026</td><td>$0.760</td><td>$0.235</td><td>$0.235</td><td>$0.140</td></tr>
+          <tr><td>Jan–Jun 2026</td><td>$0.725</td><td>$0.205</td><td>$0.205</td><td>$0.140</td></tr>
+          <tr><td>2025</td><td>$0.700</td><td>$0.210</td><td>$0.210</td><td>$0.140</td></tr>
+          <tr><td>2024</td><td>$0.670</td><td>$0.210</td><td>$0.210</td><td>$0.140</td></tr>
+          <tr><td>2023</td><td>$0.655</td><td>$0.220</td><td>$0.220</td><td>$0.140</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small-note">*Moving rate applies only to active-duty Armed Forces (and eligible intelligence personnel starting 2026) under PCS orders.</p>
+    <p class="disclaimer-box" data-text="taxDisclaimerFull"></p>
+
+    <h3 data-text="auditGuideTitle">IRS Audit-Ready Logging</h3>
+    <p id="auditGuideP1"></p>
+    <p id="auditGuideP2"></p>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="us-mileage-log.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=us-mileage-log&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" type="button" hidden>Undo</button>
+  </div>
+</body>
+</html>

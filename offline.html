@@ -1,0 +1,2123 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#345747">
+  <meta name="description" content="Privacy-first manual US IRS mileage logbook with zero GPS tracking, live annual standard mileage deduction estimates, and audit-ready CSV/print export.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Zero-GPS IRS Mileage Log (US)">
+  <meta property="og:description" content="Privacy-first manual US mileage logbook. Zero background GPS, live IRS deduction totals, and audit-ready CSV/print export.">
+  <title>IRS Mileage Log — Zero-GPS US Tax Logbook</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #2c382f;
+  --muted: #58645b;
+  --accent: #345747;
+  --accent-ink: #ffffff;
+  --line: #dfdfd4;
+  --soft-bg: #ebe9df;
+  --danger: #8f2d27;
+  --danger-bg: #f6e7e5;
+  --radius: 12px;
+  --tap-min: 44px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+:root { --top-gap: 40px; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right, 0px))
+           max(24px, env(safe-area-inset-bottom, 0px))
+           max(14px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+}
+
+svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-wrap {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.region-pill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft-bg);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.meta-line {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.meta-line small {
+  font-size: inherit;
+}
+
+.byline {
+  color: var(--muted);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--soft-bg);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+button:active {
+  filter: brightness(0.92);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid #246454;
+  outline-offset: 2px;
+}
+
+#yearFilter {
+  min-width: 82px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+#help {
+  width: 44px;
+  padding: 8px;
+  font-weight: 650;
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 0;
+}
+
+/* Summary */
+.summary-card {
+  display: grid;
+  gap: 12px;
+}
+
+.summary-main {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+#totalDeduction {
+  display: block;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+.summary-miles {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  gap: 2px;
+}
+
+.summary-miles strong {
+  font-size: 1.15rem;
+  font-weight: 650;
+}
+
+.summary-miles span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.cat-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cat-stat {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cat-stat span {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-stat strong {
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+
+.cat-stat small {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.disclaimer-line {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Entry Form */
+.entry-card {
+  display: grid;
+  gap: 12px;
+}
+
+.entry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.entry-header h1 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.mode-switch {
+  display: inline-flex;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.mode-btn {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.mode-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+  font-weight: 600;
+}
+
+.form-row {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.two-col {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+}
+
+.miles-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.grow {
+  flex: 1 1 11rem;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field > span {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+
+input:focus {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.cat-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cat-pill {
+  min-height: var(--tap-min);
+  padding: 6px 8px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.cat-pill.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.recent-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.recent-chips[hidden] {
+  display: none;
+}
+
+.chip-btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.live-preview {
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  min-height: 1.4em;
+}
+
+.entry-actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.primary-btn {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  min-height: 46px;
+  padding: 10px 18px;
+}
+
+.ghost-btn {
+  background: var(--soft-bg);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.danger-btn {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: #e4c4c1;
+  font-weight: 600;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Logbook */
+.logbook-card {
+  display: grid;
+  gap: 12px;
+}
+
+.logbook-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.logbook-filters {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.logbook-filters input {
+  flex: 1 1 10rem;
+}
+
+.logbook-filters select {
+  flex: 0 0 auto;
+  max-width: 48%;
+}
+
+.export-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.trip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.trip-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  align-items: start;
+}
+
+.trip-main {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.trip-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cat-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft-bg);
+  color: var(--ink);
+  text-transform: capitalize;
+}
+
+.cat-badge[data-cat="business"] {
+  background: #dfeae4;
+  color: #1f4535;
+}
+
+.trip-route {
+  font-weight: 600;
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+.trip-purpose {
+  font-size: 0.88rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.trip-odo {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-side {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trip-deduction {
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--accent);
+}
+
+.trip-miles {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.trip-row-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.row-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.row-btn.delete-btn {
+  color: var(--danger);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 20px 10px;
+  color: var(--muted);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 34rem;
+}
+
+/* Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+
+dialog::backdrop {
+  background: #262d294d;
+}
+
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+h2 { margin: 0; font-size: 1.2rem; }
+h3 { margin: 1.15rem 0 0.35rem; font-size: 1rem; }
+p { margin: 0.3rem 0 0.6rem; }
+
+.dialog-top-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.share-btn {
+  width: 100%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.backup-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.backup-actions button {
+  flex: 1 1 8rem;
+  font-size: 0.9rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-block: 8px;
+}
+
+.rates-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rates-table th, .rates-table td {
+  padding: 7px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.rates-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.rates-table th {
+  background: var(--bg);
+  font-weight: 650;
+}
+
+.small-note {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.disclaimer-box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.86rem;
+}
+
+#offline {
+  display: flex;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  border-top: 1px solid #d3d3c9;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  font-size: 0.92rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+footer a, summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--soft-bg);
+  overflow-wrap: anywhere;
+}
+
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.94rem;
+}
+
+/* Version history */
+#versions {
+  margin-block: 1rem;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  color: inherit;
+  background: var(--soft-bg);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 12px;
+  min-width: 48px;
+  min-height: 44px;
+  text-align: center;
+  touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+
+/* Top-Layer Toast (R098) */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:not(:popover-open):not(.show) {
+  display: none;
+}
+
+#toast:popover-open, #toast.show {
+  opacity: 1;
+}
+
+#toast.has-undo {
+  pointer-events: auto;
+}
+
+#toastUndoBtn {
+  min-height: 44px;
+  min-width: 56px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #d7e7de;
+  color: #173427;
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.print-only {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .two-col {
+    grid-template-columns: 1fr;
+  }
+  .cat-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cat-pills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .entry-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .primary-btn {
+    flex: 1;
+  }
+  .export-actions {
+    width: 100%;
+  }
+  .export-actions button {
+    flex: 1;
+  }
+  .trip-row {
+    grid-template-columns: 1fr;
+  }
+  .trip-side {
+    grid-template-columns: auto 1fr auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px dashed var(--line);
+    padding-top: 8px;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    color: #000000;
+    padding: 0;
+  }
+  .topbar, .entry-card, .logbook-header, .trip-row-actions, .empty-state, dialog, #toast {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #000;
+    padding-bottom: 6px;
+  }
+  .card {
+    border: 1px solid #bbb;
+    border-radius: 0;
+    padding: 10px;
+    background: #fff;
+  }
+  .trip-row {
+    break-inside: avoid;
+    border-color: #ccc;
+    background: #fff;
+  }
+  #totalDeduction, .trip-deduction {
+    color: #000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="title-row">
+          <strong data-text="appTitle">IRS Mileage Log</strong>
+          <span class="region-pill" data-text="regionBadge">US · Zero-GPS</span>
+        </div>
+        <span class="meta-line" dir="ltr"><small id="version">v001</small><small class="beta-tag" data-text="betaTag"> · Beta</small><small class="byline"> by TaiOne</small></span>
+      </div>
+      <div class="top-actions">
+        <select id="yearFilter" aria-label="Tax year"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card summary-card" aria-label="Annual IRS deduction summary">
+      <div class="summary-main">
+        <div>
+          <span id="summaryPeriod" class="eyebrow">2026 Estimated IRS Deduction</span>
+          <output id="totalDeduction" dir="ltr">$0.00</output>
+        </div>
+        <div class="summary-miles">
+          <strong id="totalMiles" dir="ltr">0.0 mi</strong>
+          <span id="tripCount">0 trips</span>
+        </div>
+      </div>
+      <div id="catSummary" class="cat-summary" aria-label="Deduction by purpose"></div>
+      <p class="disclaimer-line" data-text="taxDisclaimer"></p>
+    </section>
+
+    <section class="card entry-card" aria-label="Log a trip">
+      <div class="entry-header">
+        <h1 id="formTitle">Log Trip</h1>
+        <div class="mode-switch" role="group" aria-label="Distance entry mode">
+          <button id="modeMilesBtn" type="button" class="mode-btn active" aria-pressed="true">Miles</button>
+          <button id="modeOdoBtn" type="button" class="mode-btn" aria-pressed="false">Odometer</button>
+        </div>
+      </div>
+
+      <div class="form-row two-col">
+        <label class="field">
+          <span>Date</span>
+          <input id="tripDate" type="date" required>
+        </label>
+        <div class="field">
+          <span>Purpose</span>
+          <div class="cat-pills" role="group" aria-label="Trip category">
+            <button type="button" class="cat-pill active" data-cat="business" aria-pressed="true">Business</button>
+            <button type="button" class="cat-pill" data-cat="medical" aria-pressed="false">Medical</button>
+            <button type="button" class="cat-pill" data-cat="moving" aria-pressed="false">Moving</button>
+            <button type="button" class="cat-pill" data-cat="charity" aria-pressed="false">Charity</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="milesPanel" class="form-row miles-row">
+        <label class="field grow">
+          <span>Distance (miles)</span>
+          <input id="milesInput" type="number" inputmode="decimal" step="0.1" min="0" max="99999" placeholder="0.0">
+        </label>
+        <button id="roundTripBtn" type="button" class="ghost-btn" title="Double distance for round trip">×2 Round Trip</button>
+      </div>
+
+      <div id="odoPanel" class="form-row two-col" hidden>
+        <label class="field">
+          <span>Start Odometer</span>
+          <input id="odoStartInput" type="number" inputmode="decimal" step="0.1" min="0" max="9999999" placeholder="45120.0">
+        </label>
+        <label class="field">
+          <span>End Odometer</span>
+          <input id="odoEndInput" type="number" inputmode="decimal" step="0.1" min="0" max="9999999" placeholder="45144.8">
+        </label>
+      </div>
+
+      <div class="form-row two-col">
+        <label class="field">
+          <span>Route (From → To)</span>
+          <input id="routeInput" type="text" maxlength="120" placeholder="Office → Client Site">
+        </label>
+        <label class="field">
+          <span>Business Purpose</span>
+          <input id="purposeInput" type="text" maxlength="140" placeholder="Quarterly audit review">
+        </label>
+      </div>
+
+      <div id="recentChips" class="recent-chips" hidden aria-label="Recent routes"></div>
+
+      <div class="entry-footer">
+        <div id="livePreview" class="live-preview" dir="ltr">0.0 mi × $0.760/mi = $0.00</div>
+        <div class="entry-actions">
+          <button id="cancelEditBtn" type="button" class="ghost-btn" hidden>Cancel</button>
+          <button id="saveTripBtn" type="button" class="primary-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span id="saveTripLabel">Log Trip</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card logbook-card" aria-label="Mileage logbook">
+      <div class="logbook-header">
+        <div class="logbook-filters">
+          <input id="searchInput" type="search" placeholder="Search route or purpose…" aria-label="Search trips">
+          <select id="catFilter" aria-label="Filter by category">
+            <option value="all">All Purposes</option>
+            <option value="business">Business</option>
+            <option value="medical">Medical</option>
+            <option value="moving">Moving</option>
+            <option value="charity">Charity</option>
+          </select>
+        </div>
+        <div class="export-actions">
+          <button id="exportCsvBtn" type="button" class="ghost-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span>Export CSV</span>
+          </button>
+          <button id="printLogBtn" type="button" class="ghost-btn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v6H6z"/></svg>
+            <span>Print Sheet</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="printHeader" class="print-only">
+        <h2>IRS Standard Mileage Logbook</h2>
+        <p id="printMeta"></p>
+      </div>
+
+      <ul id="tripList" class="trip-list"></ul>
+
+      <div id="emptyState" class="empty-state">
+        <p id="emptyMsg">No trips logged for this filter yet. Add your first trip above, or load sample entries to preview an audit-ready log.</p>
+        <button id="loadSampleBtn" type="button" class="ghost-btn">Load Sample Trips</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="guideTitle">Help &amp; IRS Rates</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-top-actions">
+      <button id="shareAppBtn" type="button" class="share-btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+        <span data-text="shareApp">Share App</span>
+      </button>
+    </div>
+
+    <h3 data-text="settingsTitle">Vehicle &amp; Local Backup</h3>
+    <label class="field">
+      <span>Vehicle Label (shown on CSV &amp; print sheets)</span>
+      <input id="vehicleInput" type="text" maxlength="60" placeholder="e.g., 2023 Subaru Outback">
+    </label>
+    <div class="backup-actions">
+      <button id="exportJsonBtn" type="button" class="ghost-btn">Export JSON Backup</button>
+      <button id="importJsonBtn" type="button" class="ghost-btn">Import JSON</button>
+      <input id="importJsonInput" type="file" accept=".json,application/json" hidden>
+      <button id="clearAllBtn" type="button" class="danger-btn">Clear All Trips</button>
+    </div>
+
+    <h3 data-text="ratesTitle">IRS Standard Mileage Rates (US)</h3>
+    <p data-text="ratesNote"></p>
+    <div class="table-wrap">
+      <table class="rates-table">
+        <thead>
+          <tr><th>Period</th><th>Business</th><th>Medical</th><th>Moving*</th><th>Charity</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Jul–Dec 2026</td><td>$0.760</td><td>$0.235</td><td>$0.235</td><td>$0.140</td></tr>
+          <tr><td>Jan–Jun 2026</td><td>$0.725</td><td>$0.205</td><td>$0.205</td><td>$0.140</td></tr>
+          <tr><td>2025</td><td>$0.700</td><td>$0.210</td><td>$0.210</td><td>$0.140</td></tr>
+          <tr><td>2024</td><td>$0.670</td><td>$0.210</td><td>$0.210</td><td>$0.140</td></tr>
+          <tr><td>2023</td><td>$0.655</td><td>$0.220</td><td>$0.220</td><td>$0.140</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small-note">*Moving rate applies only to active-duty Armed Forces (and eligible intelligence personnel starting 2026) under PCS orders.</p>
+    <p class="disclaimer-box" data-text="taxDisclaimerFull"></p>
+
+    <h3 data-text="auditGuideTitle">IRS Audit-Ready Logging</h3>
+    <p id="auditGuideP1"></p>
+    <p id="auditGuideP2"></p>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=us-mileage-log&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" type="button" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English (US)",
+    "appTitle": "IRS Mileage Log",
+    "betaTag": " · Beta",
+    "regionBadge": "US · Zero-GPS",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add. On iPhone and iPad, you can add multiple Home Screen icons to keep separate local logbooks for different vehicles.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "taxDisclaimer": "Local estimate only — not formal tax or legal advice. Uses 2023–2026 IRS Standard Mileage Rates (incl. mid-2026 $0.76/mi).",
+    "taxDisclaimerFull": "Local calculation only — not formal tax, accounting, or legal advice. Verify deduction eligibility (Schedule C business use, active-duty military moving rules, itemized medical or charitable limits) against IRS Publication 463 or with a qualified CPA.",
+    "shareApp": "Share App",
+    "shareCopied": "App link copied.",
+    "shareText": "Zero-GPS IRS Mileage Log — Privacy-first manual US mileage logbook with live IRS deduction estimates and audit-ready CSV/print export.",
+    "guideTitle": "Help & IRS Rates",
+    "ratesTitle": "IRS Standard Mileage Rates (US)",
+    "ratesNote": "Rates are selected automatically by each trip's date, including the IRS mid-year 2026 adjustment (Jan–Jun vs. Jul–Dec 2026).",
+    "auditGuideTitle": "IRS Audit-Ready Logging",
+    "auditGuide1": "To substantiate standard mileage deductions under IRS Publication 463, record four details for every trip: **Date**, **Miles (or start/end odometer)**, **Destination / Route**, and **Business Purpose**.",
+    "auditGuide2": "This logbook stores **100% of your data locally** on your device with **zero GPS tracking, zero accounts, and zero cloud uploads**. Export CSV backups regularly before clearing browser data.",
+    "settingsTitle": "Vehicle & Local Backup"
+  }
+};
+
+function matchLanguage() {
+  return 'en';
+}
+
+function detectLanguage() {
+  return 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const STORAGE_KEY = 'us-mileage-log.data';
+const SCHEMA_VERSION = 1;
+
+// Official US IRS Standard Mileage Rates (dollars per mile).
+// Includes 2026 mid-year increase effective July 1, 2026.
+const IRS_RATE_SCHEDULE = [
+  { start: '2026-07-01', end: '2026-12-31', label: 'Jul–Dec 2026', business: 0.76, medical: 0.235, moving: 0.235, charity: 0.14 },
+  { start: '2026-01-01', end: '2026-06-30', label: 'Jan–Jun 2026', business: 0.725, medical: 0.205, moving: 0.205, charity: 0.14 },
+  { start: '2025-01-01', end: '2025-12-31', label: '2025', business: 0.70, medical: 0.21, moving: 0.21, charity: 0.14 },
+  { start: '2024-01-01', end: '2024-12-31', label: '2024', business: 0.67, medical: 0.21, moving: 0.21, charity: 0.14 },
+  { start: '2023-01-01', end: '2023-12-31', label: '2023', business: 0.655, medical: 0.22, moving: 0.22, charity: 0.14 }
+];
+
+const CATEGORIES = ['business', 'medical', 'moving', 'charity'];
+const CATEGORY_LABELS = {
+  business: 'Business',
+  medical: 'Medical',
+  moving: 'Moving',
+  charity: 'Charity'
+};
+
+function todayLocalISO() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getIrsRateInfo(dateStr, category) {
+  const cat = CATEGORIES.includes(category) ? category : 'business';
+  const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : todayLocalISO();
+  const bracket = IRS_RATE_SCHEDULE.find(r => cleanDate >= r.start && cleanDate <= r.end);
+  if (bracket) {
+    return { rate: bracket[cat], label: bracket.label, estimated: false };
+  }
+  const fallback = cleanDate > '2026-12-31' ? IRS_RATE_SCHEDULE[0] : IRS_RATE_SCHEDULE[IRS_RATE_SCHEDULE.length - 1];
+  return { rate: fallback[cat], label: `${fallback.label} ref`, estimated: true };
+}
+
+function roundCents(n) {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+
+function roundMiles(n) {
+  return Math.round((n + Number.EPSILON) * 10) / 10;
+}
+
+function computeTripDeduction(miles, dateStr, category) {
+  const safeMiles = Number.isFinite(miles) && miles > 0 ? roundMiles(miles) : 0;
+  const info = getIrsRateInfo(dateStr, category);
+  const amount = roundCents(safeMiles * info.rate);
+  return { miles: safeMiles, rate: info.rate, amount, period: info.label, estimated: info.estimated };
+}
+
+function formatUsd(amount) {
+  const n = Number.isFinite(amount) ? amount : 0;
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function formatRate(rate) {
+  return '$' + Number(rate || 0).toFixed(3) + '/mi';
+}
+
+function csvSafeCell(val) {
+  const raw = String(val ?? '');
+  const guarded = /^[=+\-@\t\r]/.test(raw) ? "'" + raw : raw;
+  return '"' + guarded.replaceAll('"', '""') + '"';
+}
+
+function buildCsv(trips, vehicleLabel) {
+  const header = [
+    'Date', 'Category', 'Route', 'Business Purpose',
+    'Start Odometer', 'End Odometer', 'Miles', 'IRS Rate ($/mi)', 'Deduction (USD)', 'Vehicle'
+  ].map(csvSafeCell).join(',');
+
+  let totalMiles = 0;
+  let totalDeduction = 0;
+  const rows = trips.map(trip => {
+    const calc = computeTripDeduction(trip.miles, trip.date, trip.category);
+    totalMiles = roundMiles(totalMiles + calc.miles);
+    totalDeduction = roundCents(totalDeduction + calc.amount);
+    return [
+      trip.date,
+      CATEGORY_LABELS[trip.category] || trip.category,
+      trip.route,
+      trip.purpose,
+      trip.odoStart !== null && trip.odoStart !== undefined ? trip.odoStart : '',
+      trip.odoEnd !== null && trip.odoEnd !== undefined ? trip.odoEnd : '',
+      calc.miles.toFixed(1),
+      calc.rate.toFixed(3),
+      calc.amount.toFixed(2),
+      vehicleLabel || ''
+    ].map(csvSafeCell).join(',');
+  });
+
+  const summary = [
+    'TOTAL', '', `${trips.length} trip(s)`, '', '', '',
+    totalMiles.toFixed(1), '', totalDeduction.toFixed(2), vehicleLabel || ''
+  ].map(csvSafeCell).join(',');
+
+  return [header, ...rows, summary].join('\r\n');
+}
+
+function sanitizeTrip(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const date = typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) ? raw.date : null;
+  const category = CATEGORIES.includes(raw.category) ? raw.category : 'business';
+  const miles = Number(raw.miles);
+  if (!date || !Number.isFinite(miles) || miles <= 0 || miles > 99999) return null;
+  const odoStart = Number.isFinite(Number(raw.odoStart)) && raw.odoStart !== null && raw.odoStart !== ''
+    ? roundMiles(Number(raw.odoStart)) : null;
+  const odoEnd = Number.isFinite(Number(raw.odoEnd)) && raw.odoEnd !== null && raw.odoEnd !== ''
+    ? roundMiles(Number(raw.odoEnd)) : null;
+  return {
+    id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim().slice(0, 48) : `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    date,
+    category,
+    miles: roundMiles(miles),
+    odoStart,
+    odoEnd,
+    route: String(raw.route ?? '').trim().slice(0, 120),
+    purpose: String(raw.purpose ?? '').trim().slice(0, 140),
+    createdAt: Number.isFinite(Number(raw.createdAt)) ? Number(raw.createdAt) : Date.now()
+  };
+}
+
+function defaultState() {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    vehicle: '',
+    entryMode: 'miles',
+    trips: []
+  };
+}
+
+function normalizeState(raw) {
+  const base = defaultState();
+  if (!raw || typeof raw !== 'object') return base;
+  if (typeof raw.vehicle === 'string') base.vehicle = raw.vehicle.trim().slice(0, 60);
+  if (raw.entryMode === 'odo' || raw.entryMode === 'miles') base.entryMode = raw.entryMode;
+  if (Array.isArray(raw.trips)) {
+    base.trips = raw.trips.map(sanitizeTrip).filter(Boolean);
+    base.trips.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+  }
+  return base;
+}
+
+function makeSampleTrips() {
+  const year = todayLocalISO().slice(0, 4);
+  const y = Number(year) >= 2023 && Number(year) <= 2026 ? year : '2026';
+  return [
+    {
+      id: 'sample-1',
+      date: `${y}-08-14`,
+      category: 'business',
+      miles: 24.8,
+      odoStart: 45120.0,
+      odoEnd: 45144.8,
+      route: 'Home Office → Downtown Client HQ (RT)',
+      purpose: 'Quarterly architecture & tax review meeting',
+      createdAt: 1786665600000
+    },
+    {
+      id: 'sample-2',
+      date: `${y}-05-22`,
+      category: 'business',
+      miles: 18.4,
+      odoStart: null,
+      odoEnd: null,
+      route: 'Studio → North County Supplier',
+      purpose: 'Pick up hardware prototypes',
+      createdAt: 1779408000000
+    },
+    {
+      id: 'sample-3',
+      date: `${y}-04-10`,
+      category: 'medical',
+      miles: 11.2,
+      odoStart: null,
+      odoEnd: null,
+      route: 'Home → Regional Medical Center',
+      purpose: 'Specialist dental/medical appointment',
+      createdAt: 1775779200000
+    },
+    {
+      id: 'sample-4',
+      date: `${y}-03-02`,
+      category: 'charity',
+      miles: 9.6,
+      odoStart: null,
+      odoEnd: null,
+      route: 'Home → Community Food Bank',
+      purpose: 'Volunteer supply delivery',
+      createdAt: 1772409600000
+    }
+  ];
+}
+
+if (typeof document !== 'undefined') {
+  const el = id => document.getElementById(id);
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  const toastText = el('toastText');
+  const toastUndoBtn = el('toastUndoBtn');
+  let toastTimer = 0;
+  let undoCallback = null;
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    undoCallback = null;
+    if (!toast) return;
+    toast.classList.remove('show', 'has-undo');
+    if (toastUndoBtn) toastUndoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }
+
+  function showToast(message, durationMs = 1800, onUndo = null) {
+    if (!toast || !toastText) return;
+    clearTimeout(toastTimer);
+    undoCallback = typeof onUndo === 'function' ? onUndo : null;
+    toastText.textContent = String(message ?? '');
+    if (toastUndoBtn) toastUndoBtn.hidden = !undoCallback;
+    toast.classList.toggle('has-undo', Boolean(undoCallback));
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(hideToast, durationMs);
+  }
+
+  if (toastUndoBtn) {
+    toastUndoBtn.addEventListener('click', () => {
+      const fn = undoCallback;
+      hideToast();
+      if (fn) fn();
+    });
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      return normalizeState(JSON.parse(raw));
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function saveState(nextState) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      return true;
+    } catch {
+      showToast('Browser storage is full or blocked. Export CSV/JSON to avoid data loss.', 3500);
+      return false;
+    }
+  }
+
+  let state = loadState();
+  let selectedYear = todayLocalISO().slice(0, 4);
+  let selectedCategory = 'business';
+  let editingId = null;
+  let clearArmedUntil = 0;
+
+  window.__hasUnsavedMileageDraft = () => Boolean(
+    editingId ||
+    el('milesInput')?.value.trim() ||
+    el('odoEndInput')?.value.trim() ||
+    el('routeInput')?.value.trim() ||
+    el('purposeInput')?.value.trim()
+  );
+
+  // Version & static i18n text wiring
+  if (typeof RELEASE === 'string') {
+    el('version').textContent = RELEASE;
+  }
+  const t = (typeof messages !== 'undefined' && messages.en) ? messages.en : {};
+  document.documentElement.lang = 'en';
+  document.documentElement.dir = 'ltr';
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (t[key]) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb && typeof RELEASE === 'string') {
+    const params = new URLSearchParams({ app: 'us-mileage-log', v: RELEASE, lang: 'en' });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+
+  // Render bolded IRS audit guide paragraphs safely without innerHTML
+  function fillBoldParagraph(node, text) {
+    if (!node || !text) return;
+    node.replaceChildren();
+    const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+    for (const part of parts) {
+      if (part.startsWith('**') && part.endsWith('**')) {
+        const strong = document.createElement('strong');
+        strong.textContent = part.slice(2, -2);
+        node.append(strong);
+      } else {
+        node.append(document.createTextNode(part));
+      }
+    }
+  }
+  fillBoldParagraph(el('auditGuideP1'), t.auditGuide1);
+  fillBoldParagraph(el('auditGuideP2'), t.auditGuide2);
+
+  function getLastOdometer() {
+    for (const trip of state.trips) {
+      if (trip.odoEnd !== null && trip.odoEnd !== undefined) return trip.odoEnd;
+    }
+    return null;
+  }
+
+  function setEntryMode(mode) {
+    state.entryMode = mode === 'odo' ? 'odo' : 'miles';
+    const isOdo = state.entryMode === 'odo';
+    el('milesPanel').hidden = isOdo;
+    el('odoPanel').hidden = !isOdo;
+    el('modeMilesBtn').classList.toggle('active', !isOdo);
+    el('modeOdoBtn').classList.toggle('active', isOdo);
+    el('modeMilesBtn').setAttribute('aria-pressed', String(!isOdo));
+    el('modeOdoBtn').setAttribute('aria-pressed', String(isOdo));
+    if (isOdo && !el('odoStartInput').value.trim()) {
+      const last = getLastOdometer();
+      if (last !== null) el('odoStartInput').value = last.toFixed(1);
+    }
+    saveState(state);
+    updateLivePreview();
+  }
+
+  function setCategory(cat) {
+    selectedCategory = CATEGORIES.includes(cat) ? cat : 'business';
+    for (const btn of document.querySelectorAll('.cat-pill')) {
+      const active = btn.dataset.cat === selectedCategory;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    updateLivePreview();
+  }
+
+  function getDraftMiles() {
+    if (state.entryMode === 'odo') {
+      const s = Number(el('odoStartInput').value);
+      const e = Number(el('odoEndInput').value);
+      if (el('odoStartInput').value === '' || el('odoEndInput').value === '' || !Number.isFinite(s) || !Number.isFinite(e)) {
+        return { miles: 0, valid: false, odoStart: null, odoEnd: null };
+      }
+      if (e <= s) return { miles: 0, valid: false, error: 'End odometer must exceed start', odoStart: s, odoEnd: e };
+      return { miles: roundMiles(e - s), valid: true, odoStart: roundMiles(s), odoEnd: roundMiles(e) };
+    }
+    const m = Number(el('milesInput').value);
+    if (el('milesInput').value === '' || !Number.isFinite(m) || m <= 0) {
+      return { miles: 0, valid: false, odoStart: null, odoEnd: null };
+    }
+    return { miles: roundMiles(m), valid: true, odoStart: null, odoEnd: null };
+  }
+
+  function updateLivePreview() {
+    const dateVal = el('tripDate').value || todayLocalISO();
+    const draft = getDraftMiles();
+    const info = getIrsRateInfo(dateVal, selectedCategory);
+    const preview = el('livePreview');
+    if (draft.error) {
+      preview.textContent = draft.error;
+      return;
+    }
+    const calc = computeTripDeduction(draft.miles, dateVal, selectedCategory);
+    const suffix = info.estimated ? ' (est. rate)' : '';
+    preview.textContent = `${calc.miles.toFixed(1)} mi × ${formatRate(calc.rate)} = ${formatUsd(calc.amount)}${suffix}`;
+  }
+
+  function syncYearOptions() {
+    const select = el('yearFilter');
+    const years = new Set(['2026', '2025', '2024', '2023']);
+    const curYear = todayLocalISO().slice(0, 4);
+    years.add(curYear);
+    for (const trip of state.trips) years.add(trip.date.slice(0, 4));
+    const sorted = [...years].sort((a, b) => b.localeCompare(a));
+    select.replaceChildren();
+    for (const y of sorted) select.add(new Option(y, y));
+    select.add(new Option('All Years', 'all'));
+    if (![...select.options].some(o => o.value === selectedYear)) selectedYear = curYear;
+    select.value = selectedYear;
+  }
+
+  function getFilteredTrips(includeSearchAndCat = true) {
+    const query = includeSearchAndCat ? el('searchInput').value.trim().toLowerCase() : '';
+    const catFilter = includeSearchAndCat ? el('catFilter').value : 'all';
+    return state.trips.filter(trip => {
+      if (selectedYear !== 'all' && !trip.date.startsWith(selectedYear + '-')) return false;
+      if (catFilter !== 'all' && trip.category !== catFilter) return false;
+      if (query) {
+        const hay = `${trip.route} ${trip.purpose} ${trip.date}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderSummary() {
+    const yearTrips = getFilteredTrips(false);
+    const byCat = {
+      business: { miles: 0, amount: 0 },
+      medical: { miles: 0, amount: 0 },
+      moving: { miles: 0, amount: 0 },
+      charity: { miles: 0, amount: 0 }
+    };
+    let totalMiles = 0;
+    let totalAmount = 0;
+
+    for (const trip of yearTrips) {
+      const calc = computeTripDeduction(trip.miles, trip.date, trip.category);
+      totalMiles = roundMiles(totalMiles + calc.miles);
+      totalAmount = roundCents(totalAmount + calc.amount);
+      const bucket = byCat[trip.category] || byCat.business;
+      bucket.miles = roundMiles(bucket.miles + calc.miles);
+      bucket.amount = roundCents(bucket.amount + calc.amount);
+    }
+
+    el('summaryPeriod').textContent = selectedYear === 'all'
+      ? 'All-Time Estimated IRS Deduction'
+      : `${selectedYear} Estimated IRS Deduction`;
+    el('totalDeduction').textContent = formatUsd(totalAmount);
+    el('totalMiles').textContent = `${totalMiles.toFixed(1)} mi`;
+    el('tripCount').textContent = `${yearTrips.length} ${yearTrips.length === 1 ? 'trip' : 'trips'}`;
+
+    const grid = el('catSummary');
+    grid.replaceChildren();
+    for (const cat of CATEGORIES) {
+      const cell = document.createElement('div');
+      cell.className = 'cat-stat';
+      const label = document.createElement('span');
+      label.textContent = CATEGORY_LABELS[cat];
+      const val = document.createElement('strong');
+      val.textContent = formatUsd(byCat[cat].amount);
+      const mi = document.createElement('small');
+      mi.textContent = `${byCat[cat].miles.toFixed(1)} mi`;
+      cell.append(label, val, mi);
+      grid.append(cell);
+    }
+  }
+
+  function renderRecentChips() {
+    const container = el('recentChips');
+    const seen = new Set();
+    const combos = [];
+    for (const trip of state.trips) {
+      if (!trip.route && !trip.purpose) continue;
+      const key = `${trip.route}|${trip.purpose}|${trip.category}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      combos.push(trip);
+      if (combos.length >= 4) break;
+    }
+    container.replaceChildren();
+    container.hidden = combos.length === 0;
+    for (const sample of combos) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip-btn';
+      chip.textContent = sample.route || sample.purpose;
+      chip.title = `${sample.route} — ${sample.purpose}`.trim();
+      chip.addEventListener('click', () => {
+        el('routeInput').value = sample.route;
+        el('purposeInput').value = sample.purpose;
+        setCategory(sample.category);
+        showToast('Route & purpose filled');
+      });
+      container.append(chip);
+    }
+  }
+
+  function resetForm(keepDate = true) {
+    editingId = null;
+    el('formTitle').textContent = 'Log Trip';
+    el('saveTripLabel').textContent = 'Log Trip';
+    el('cancelEditBtn').hidden = true;
+    if (!keepDate) el('tripDate').value = todayLocalISO();
+    el('milesInput').value = '';
+    el('odoEndInput').value = '';
+    const last = getLastOdometer();
+    el('odoStartInput').value = last !== null ? last.toFixed(1) : '';
+    el('routeInput').value = '';
+    el('purposeInput').value = '';
+    updateLivePreview();
+  }
+
+  function startEdit(trip) {
+    editingId = trip.id;
+    el('formTitle').textContent = 'Edit Trip';
+    el('saveTripLabel').textContent = 'Save Changes';
+    el('cancelEditBtn').hidden = false;
+    el('tripDate').value = trip.date;
+    setCategory(trip.category);
+    if (trip.odoStart !== null && trip.odoEnd !== null) {
+      setEntryMode('odo');
+      el('odoStartInput').value = trip.odoStart.toFixed(1);
+      el('odoEndInput').value = trip.odoEnd.toFixed(1);
+    } else {
+      setEntryMode('miles');
+      el('milesInput').value = trip.miles.toFixed(1);
+    }
+    el('routeInput').value = trip.route;
+    el('purposeInput').value = trip.purpose;
+    updateLivePreview();
+    el('formTitle').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function renderTrips() {
+    const list = el('tripList');
+    const empty = el('emptyState');
+    const trips = getFilteredTrips(true);
+    list.replaceChildren();
+    empty.hidden = trips.length > 0;
+    el('loadSampleBtn').hidden = state.trips.length > 0;
+    el('emptyMsg').textContent = state.trips.length > 0
+      ? 'No trips match your current year or search filter.'
+      : 'No trips logged yet. Add your first trip above, or load sample entries to preview an audit-ready log.';
+
+    const vehText = state.vehicle ? `Vehicle: ${state.vehicle} · ` : '';
+    const yearLabel = selectedYear === 'all' ? 'All Years' : `Tax Year ${selectedYear}`;
+    el('printMeta').textContent = `${vehText}${yearLabel} · ${trips.length} trip(s) · Generated ${todayLocalISO()}`;
+
+    for (const trip of trips) {
+      const calc = computeTripDeduction(trip.miles, trip.date, trip.category);
+      const li = document.createElement('li');
+      li.className = 'trip-row';
+
+      const mainCol = document.createElement('div');
+      mainCol.className = 'trip-main';
+
+      const top = document.createElement('div');
+      top.className = 'trip-top';
+      const dateEl = document.createElement('span');
+      dateEl.textContent = trip.date;
+      const badge = document.createElement('span');
+      badge.className = 'cat-badge';
+      badge.dataset.cat = trip.category;
+      badge.textContent = CATEGORY_LABELS[trip.category] || trip.category;
+      const rateEl = document.createElement('span');
+      rateEl.textContent = formatRate(calc.rate);
+      top.append(dateEl, badge, rateEl);
+
+      const routeEl = document.createElement('div');
+      routeEl.className = 'trip-route';
+      routeEl.textContent = trip.route || 'Unspecified route';
+
+      const purposeEl = document.createElement('div');
+      purposeEl.className = 'trip-purpose';
+      purposeEl.textContent = trip.purpose || 'No business purpose note';
+
+      mainCol.append(top, routeEl, purposeEl);
+
+      if (trip.odoStart !== null && trip.odoEnd !== null) {
+        const odoEl = document.createElement('div');
+        odoEl.className = 'trip-odo';
+        odoEl.textContent = `Odometer: ${trip.odoStart.toFixed(1)} → ${trip.odoEnd.toFixed(1)} mi`;
+        mainCol.append(odoEl);
+      }
+
+      const sideCol = document.createElement('div');
+      sideCol.className = 'trip-side';
+      const dedEl = document.createElement('div');
+      dedEl.className = 'trip-deduction';
+      dedEl.textContent = `+${formatUsd(calc.amount)}`;
+      const miEl = document.createElement('div');
+      miEl.className = 'trip-miles';
+      miEl.textContent = `${calc.miles.toFixed(1)} mi`;
+
+      const rowActions = document.createElement('div');
+      rowActions.className = 'trip-row-actions';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'row-btn';
+      editBtn.textContent = 'Edit';
+      editBtn.setAttribute('aria-label', `Edit trip on ${trip.date}`);
+      editBtn.addEventListener('click', () => startEdit(trip));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'row-btn delete-btn';
+      delBtn.textContent = 'Delete';
+      delBtn.setAttribute('aria-label', `Delete trip on ${trip.date}`);
+      delBtn.addEventListener('click', () => {
+        const snapshot = state.trips.slice();
+        state.trips = state.trips.filter(x => x.id !== trip.id);
+        if (editingId === trip.id) resetForm();
+        saveState(state);
+        renderAll();
+        showToast('Trip deleted', 4500, () => {
+          state.trips = snapshot;
+          saveState(state);
+          renderAll();
+          showToast('Trip restored');
+        });
+      });
+
+      rowActions.append(editBtn, delBtn);
+      sideCol.append(dedEl, miEl, rowActions);
+      li.append(mainCol, sideCol);
+      list.append(li);
+    }
+  }
+
+  function renderAll() {
+    syncYearOptions();
+    renderSummary();
+    renderRecentChips();
+    renderTrips();
+    updateLivePreview();
+  }
+
+  function triggerDownload(filename, content, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.setAttribute('download', filename);
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // Event wiring
+  el('tripDate').value = todayLocalISO();
+  el('vehicleInput').value = state.vehicle;
+
+  el('help').addEventListener('click', () => {
+    clearArmedUntil = 0;
+    el('clearAllBtn').textContent = 'Clear All Trips';
+    dialog.showModal();
+  });
+
+  el('yearFilter').addEventListener('change', () => {
+    selectedYear = el('yearFilter').value;
+    renderSummary();
+    renderTrips();
+  });
+
+  el('modeMilesBtn').addEventListener('click', () => setEntryMode('miles'));
+  el('modeOdoBtn').addEventListener('click', () => setEntryMode('odo'));
+
+  for (const btn of document.querySelectorAll('.cat-pill')) {
+    btn.addEventListener('click', () => setCategory(btn.dataset.cat));
+  }
+
+  el('tripDate').addEventListener('input', updateLivePreview);
+  el('milesInput').addEventListener('input', updateLivePreview);
+  el('odoStartInput').addEventListener('input', updateLivePreview);
+  el('odoEndInput').addEventListener('input', updateLivePreview);
+
+  el('roundTripBtn').addEventListener('click', () => {
+    const cur = Number(el('milesInput').value);
+    if (!Number.isFinite(cur) || cur <= 0) {
+      el('milesInput').focus();
+      showToast('Enter one-way miles first');
+      return;
+    }
+    el('milesInput').value = roundMiles(cur * 2).toFixed(1);
+    updateLivePreview();
+    showToast('Doubled for round trip');
+  });
+
+  el('cancelEditBtn').addEventListener('click', () => {
+    resetForm(false);
+    showToast('Edit canceled');
+  });
+
+  el('saveTripBtn').addEventListener('click', () => {
+    const dateVal = el('tripDate').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+      el('tripDate').focus();
+      showToast('Select a valid trip date');
+      return;
+    }
+    const draft = getDraftMiles();
+    if (!draft.valid) {
+      const target = state.entryMode === 'odo' ? el('odoEndInput') : el('milesInput');
+      target.focus();
+      showToast(draft.error || 'Enter miles or odometer readings');
+      return;
+    }
+    const route = el('routeInput').value.trim();
+    const purpose = el('purposeInput').value.trim();
+    if (!route && !purpose) {
+      el('routeInput').focus();
+      showToast('Add a route or business purpose for IRS records');
+      return;
+    }
+
+    const entry = {
+      id: editingId || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      date: dateVal,
+      category: selectedCategory,
+      miles: draft.miles,
+      odoStart: draft.odoStart,
+      odoEnd: draft.odoEnd,
+      route,
+      purpose,
+      createdAt: Date.now()
+    };
+
+    const wasEdit = Boolean(editingId);
+    if (wasEdit) {
+      state.trips = state.trips.map(t => t.id === editingId ? { ...entry, createdAt: t.createdAt } : t);
+    } else {
+      state.trips.unshift(entry);
+    }
+    state.trips.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+    selectedYear = dateVal.slice(0, 4);
+    saveState(state);
+    resetForm(true);
+    renderAll();
+    const calc = computeTripDeduction(entry.miles, entry.date, entry.category);
+    showToast(wasEdit ? `Updated (${formatUsd(calc.amount)})` : `Logged ${entry.miles.toFixed(1)} mi (+${formatUsd(calc.amount)})`);
+  });
+
+  el('searchInput').addEventListener('input', renderTrips);
+  el('catFilter').addEventListener('change', renderTrips);
+
+  el('exportCsvBtn').addEventListener('click', () => {
+    const rows = getFilteredTrips(true);
+    if (!rows.length) {
+      showToast('No trips to export');
+      return;
+    }
+    const csv = buildCsv(rows, state.vehicle);
+    const tag = selectedYear === 'all' ? 'all-years' : selectedYear;
+    triggerDownload(`irs-mileage-log-${tag}.csv`, csv, 'text/csv;charset=utf-8');
+    showToast(`Exported ${rows.length} trip(s) to CSV`);
+  });
+
+  el('printLogBtn').addEventListener('click', () => {
+    const rows = getFilteredTrips(true);
+    if (!rows.length) {
+      showToast('Log at least one trip before printing');
+      return;
+    }
+    if (typeof window.print === 'function') {
+      window.print();
+    }
+  });
+
+  el('loadSampleBtn').addEventListener('click', () => {
+    if (state.trips.length) return;
+    state.trips = makeSampleTrips();
+    selectedYear = state.trips[0].date.slice(0, 4);
+    saveState(state);
+    renderAll();
+    showToast('Sample IRS trips loaded');
+  });
+
+  el('vehicleInput').addEventListener('input', () => {
+    state.vehicle = el('vehicleInput').value.trim().slice(0, 60);
+    saveState(state);
+    renderTrips();
+  });
+
+  el('exportJsonBtn').addEventListener('click', () => {
+    const payload = JSON.stringify({ ...state, exportedAt: new Date().toISOString() }, null, 2);
+    triggerDownload(`us-mileage-log-backup-${todayLocalISO()}.json`, payload, 'application/json');
+    showToast('JSON backup downloaded');
+  });
+
+  el('importJsonBtn').addEventListener('click', () => {
+    el('importJsonInput').value = '';
+    el('importJsonInput').click();
+  });
+
+  el('importJsonInput').addEventListener('change', async event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = normalizeState(JSON.parse(text));
+      if (!parsed.trips.length && !parsed.vehicle) {
+        showToast('No valid trips found in JSON file', 3000);
+        return;
+      }
+      const prev = JSON.stringify(state);
+      state = parsed;
+      el('vehicleInput').value = state.vehicle;
+      saveState(state);
+      renderAll();
+      showToast(`Imported ${state.trips.length} trip(s)`, 4500, () => {
+        try { state = normalizeState(JSON.parse(prev)); } catch { state = defaultState(); }
+        el('vehicleInput').value = state.vehicle;
+        saveState(state);
+        renderAll();
+        showToast('Import reverted');
+      });
+    } catch {
+      showToast('Invalid JSON backup file', 3000);
+    }
+  });
+
+  el('clearAllBtn').addEventListener('click', () => {
+    if (!state.trips.length) {
+      showToast('Logbook is already empty');
+      return;
+    }
+    const now = Date.now();
+    if (now > clearArmedUntil) {
+      clearArmedUntil = now + 4000;
+      el('clearAllBtn').textContent = 'Tap again to clear';
+      setTimeout(() => {
+        if (Date.now() > clearArmedUntil) el('clearAllBtn').textContent = 'Clear All Trips';
+      }, 4100);
+      return;
+    }
+    clearArmedUntil = 0;
+    el('clearAllBtn').textContent = 'Clear All Trips';
+    const snapshot = state.trips.slice();
+    state.trips = [];
+    saveState(state);
+    resetForm(false);
+    renderAll();
+    showToast('All trips cleared', 4500, () => {
+      state.trips = snapshot;
+      saveState(state);
+      renderAll();
+      showToast('Trips restored');
+    });
+  });
+
+  el('shareAppBtn').addEventListener('click', async () => {
+    const shareUrl = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/us-mileage-log/'
+      : location.origin + location.pathname;
+    const shareData = {
+      title: 'Zero-GPS IRS Mileage Log (US)',
+      text: t.shareText,
+      url: shareUrl
+    };
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(`${shareData.text} ${shareUrl}`);
+        showToast(t.shareCopied || 'App link copied.');
+        return;
+      } catch {}
+    }
+    showToast(shareUrl, 3200);
+  });
+
+  setEntryMode(state.entryMode);
+  renderAll();
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    IRS_RATE_SCHEDULE,
+    CATEGORIES,
+    getIrsRateInfo,
+    computeTripDeduction,
+    buildCsv,
+    csvSafeCell,
+    sanitizeTrip,
+    normalizeState,
+    makeSampleTrips
+  };
+}
+</script>
+</body>
+</html>
