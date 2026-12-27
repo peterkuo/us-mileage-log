@@ -49,6 +49,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   align-content: start;
 }
@@ -57,6 +58,7 @@ main {
   width: min(100%, 48rem);
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
@@ -114,6 +116,7 @@ svg {
   display: inline-flex;
   align-items: baseline;
   flex-wrap: wrap;
+  gap: 0.25em;
   font-size: 0.84rem;
   color: var(--muted);
   user-select: text;
@@ -283,6 +286,7 @@ button:disabled {
 /* Entry Form */
 .entry-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -329,6 +333,7 @@ button:disabled {
 
 .form-row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
 }
@@ -350,6 +355,7 @@ button:disabled {
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   min-width: 0;
 }
@@ -479,6 +485,7 @@ input:focus {
 /* Logbook */
 .logbook-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -962,7 +969,7 @@ pre {
           <strong data-text="appTitle">IRS Mileage Log</strong>
           <span class="region-pill" data-text="regionBadge">US · Zero-GPS</span>
         </div>
-        <span class="meta-line" dir="ltr"><small id="version">v001</small><small class="beta-tag" data-text="betaTag"> · Beta</small><small class="byline"> by TaiOne</small></span>
+        <span class="meta-line" dir="ltr"><small id="version">v001</small><small class="beta-tag" data-text="betaTag">· Beta</small><small class="byline">by TaiOne</small></span>
       </div>
       <div class="top-actions">
         <select id="yearFilter" aria-label="Tax year"></select>
@@ -1145,6 +1152,7 @@ pre {
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
         <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=us-mileage-log&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
@@ -1176,7 +1184,7 @@ SOFTWARE.</pre></details>
     <button id="toastUndoBtn" type="button" hidden>Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1185,7 +1193,7 @@ const messages = {
   "en": {
     "name": "English (US)",
     "appTitle": "IRS Mileage Log",
-    "betaTag": " · Beta",
+    "betaTag": "· Beta",
     "regionBadge": "US · Zero-GPS",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
@@ -1209,6 +1217,7 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
     "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",

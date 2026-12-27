@@ -52,6 +52,9 @@ node tools/publish-app.mjs us-mileage-log --publish --queue
 - Headless Edge CDP（`390×844` + `file://offline.html`）：PASS（載入範例、往返加倍、刪除與 Top-Layer Toast Undo、Odometer 自動帶入、重整還原、全控件 `≥44px` 與 `elementFromPoint` 零遮擋、0 console/page error、0 水平溢位）。
 - 實機待測：iOS Safari「加入主畫面」多車輛分開保存與列印輸出實機外觀。
 
+## Wave 2 修繕紀錄（`v002`）
+- 修復頁首 `.meta-line` Flexbox 缺少 `gap` 導致 `Betaby TaiOne` 黏字（補 `gap: 0.25em` 並移除前導空白，R155）；「？」頁腳補靜態 `#moreApps` 回主頁連結（R110，同步更新 `locales.js`、`tools/verify.mjs`、`tools/history.mjs` 白名單）；單欄 Grid（`body`/`main`/`.entry-card`/`.form-row`/`.field`/`.logbook-card`）補 `grid-template-columns: minmax(0, 1fr)`（R157）。確認既有 `[hidden] !important`（R105）與 `#toast:not(:popover-open):not(.show)`（R154）皆已合規。
+
 ## 已知限制與下一步
 - 目前為 `v001 · Beta`（僅 `en-US` UI）；轉正前依 `PERSONA-QA.md` 完成 5 角色黑盒驗貨並評估是否擴充 18 語 UI。
 - 本機 `gh` OAuth Token 僅含 `repo` scope、未授權 `workflow` scope，故本輪已自提交歷史移除 `.github/workflows/verify.yml`（改由本機完整執行 `verify.mjs`、`stability-lint` 與 `stability-smoke` 取代）；若未來需啟用 GitHub Actions，可執行 `gh auth refresh -s workflow` 後自 `webapp-kit/template/.github/workflows/verify.yml` 補回。

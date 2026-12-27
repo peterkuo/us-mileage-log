@@ -4,7 +4,7 @@ const messages = {
   "en": {
     "name": "English (US)",
     "appTitle": "IRS Mileage Log",
-    "betaTag": " · Beta",
+    "betaTag": "· Beta",
     "regionBadge": "US · Zero-GPS",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
@@ -28,6 +28,7 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
     "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
